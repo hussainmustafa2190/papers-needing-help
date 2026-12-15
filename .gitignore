@@ -1,5 +1,5 @@
 ﻿node_modules/
 serviceAccountKey.json
-local_pdfs/
 .firebase/
 .DS_Store
+.env/
