@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papers Needing Help</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { font-size: 1.65rem; margin: 0 0 0.25rem 0; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin: 0; }
+    .stats { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .controls { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    input[type="text"], select {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="text"] { flex: 1; min-width: 240px; }
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+    .id-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .doi-link { color: var(--primary); text-decoration: none; font-size: 0.85rem; word-break: break-all; }
+    .doi-link:hover { text-decoration: underline; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-available { background: #dcfce7; color: #166534; }
+    .badge-needed { background: #fee2e2; color: #991b1b; }
+    .btn {
+      display: inline-block;
+      padding: 0.42rem 0.85rem;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .modal h2 { margin: 0 0 0.5rem 0; font-size: 1.2rem; }
+    .modal p { margin: 0 0 1rem 0; font-size: 0.9rem; color: var(--muted); }
+    .file-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      background: #f8fafc;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+    .status-msg { font-size: 0.85rem; margin-bottom: 0.75rem; color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Papers Needing Help</h1>
+        <p class="subtitle">Firestore Repository &bull; Hosted on Firebase</p>
+      </div>
+      <div class="stats">
+        <div class="stat-pill" id="stat-total">Total: —</div>
+        <div class="stat-pill" id="stat-avail" style="color:#166534;">Available: —</div>
+        <div class="stat-pill" id="stat-needed" style="color:#991b1b;">Needed: —</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search by title, ID (e.g., CAND-688), or DOI..." />
+      <select id="statusFilter">
+        <option value="ALL">All Statuses</option>
+        <option value="Available">Available (PDF Ready)</option>
+        <option value="Not available">Needed (Missing PDF)</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>DOI</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="5" style="text-align:center; padding:2rem; color:#64748b;">Loading papers from Firestore...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal">
+      <h2 id="modalTitle">Upload PDF</h2>
+      <p id="modalPaperName"></p>
+      <input type="file" id="pdfFileInput" accept="application/pdf" class="file-input" />
+      <div class="status-msg" id="uploadStatus"></div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="cancelUploadBtn">Cancel</button>
+        <button class="btn" id="confirmUploadBtn">Upload & Mark Available</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-storage.js";
+
+    // We will replace these values in Phase 3 with your real Firebase Web Config
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    let allPapers = [];
+    let selectedPaper = null;
+
+    const tbody = document.getElementById("tbody");
+    const searchInput = document.getElementById("search");
+    const statusFilter = document.getElementById("statusFilter");
+    const uploadModal = document.getElementById("uploadModal");
+    const pdfFileInput = document.getElementById("pdfFileInput");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    async function loadPapers() {
+      const snapshot = await getDocs(collection(db, "papers"));
+      allPapers = snapshot.docs.map(d => ({ docId: d.id, ...d.data() }));
+      allPapers.sort((a, b) => a.id.localeCompare(b.id));
+      updateStats();
+      renderTable();
+    }
+
+    function updateStats() {
+      const total = allPapers.length;
+      const avail = allPapers.filter(p => p.availability === "Available").length;
+      const needed = total - avail;
+      document.getElementById("stat-total").textContent = `Total: ${total}`;
+      document.getElementById("stat-avail").textContent = `Available: ${avail}`;
+      document.getElementById("stat-needed").textContent = `Needed: ${needed}`;
+    }
+
+    function renderTable() {
+      const q = searchInput.value.toLowerCase();
+      const filter = statusFilter.value;
+
+      const filtered = allPapers.filter(row => {
+        const matchesText =
+          (row.title || "").toLowerCase().includes(q) ||
+          (row.id || "").toLowerCase().includes(q) ||
+          (row.doi || "").toLowerCase().includes(q);
+        const matchesStatus = filter === "ALL" || row.availability === filter;
+        return matchesText && matchesStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:#64748b;">No matching papers found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        const isAvail = row.availability === "Available" && row.pdfUrl;
+        return `
+          <tr>
+            <td class="id-cell">${row.id}</td>
+            <td>${row.title}</td>
+            <td>${row.doi ? `<a class="doi-link" href="https://doi.org/${row.doi}" target="_blank">${row.doi}</a>` : '<span style="color:#94a3b8;">No DOI</span>'}</td>
+            <td><span class="badge ${isAvail ? 'badge-available' : 'badge-needed'}">${isAvail ? 'Available' : 'Needed'}</span></td>
+            <td>
+              ${isAvail
+                ? `<a class="btn" href="${row.pdfUrl}" target="_blank" rel="noopener">Download PDF</a>`
+                : `<button class="btn btn-outline upload-trigger" data-docid="${row.docId}">+ Upload PDF</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".upload-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPaper = allPapers.find(p => p.docId === btn.dataset.docid);
+          document.getElementById("modalTitle").textContent = `Upload ${selectedPaper.id}`;
+          document.getElementById("modalPaperName").textContent = selectedPaper.title;
+          pdfFileInput.value = "";
+          uploadStatus.textContent = "";
+          uploadModal.classList.add("open");
+        });
+      });
+    }
+
+    document.getElementById("cancelUploadBtn").addEventListener("click", () => {
+      uploadModal.classList.remove("open");
+    });
+
+    document.getElementById("confirmUploadBtn").addEventListener("click", async () => {
+      const file = pdfFileInput.files[0];
+      if (!file) {
+        uploadStatus.textContent = "Please select a PDF file first.";
+        return;
+      }
+      if (file.type !== "application/pdf") {
+        uploadStatus.textContent = "Only PDF files are allowed.";
+        return;
+      }
+
+      try {
+        uploadStatus.textContent = "Uploading PDF to Firebase Storage...";
+        const storageRef = ref(storage, `papers/${selectedPaper.id}`);
+        await uploadBytes(storageRef, file, { contentType: "application/pdf" });
+        const downloadUrl = await getDownloadURL(storageRef);
+
+        uploadStatus.textContent = "Updating Firestore record...";
+        await updateDoc(doc(db, "papers", selectedPaper.docId), {
+          availability: "Available",
+          pdfUrl: downloadUrl,
+          updatedAt: serverTimestamp()
+        });
+
+        uploadModal.classList.remove("open");
+        await loadPapers();
+      } catch (err) {
+        uploadStatus.textContent = `Upload failed: ${err.message}`;
+      }
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    statusFilter.addEventListener("change", renderTable);
+    loadPapers();
+  </script>
+</body>
+</html>
